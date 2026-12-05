@@ -28,6 +28,7 @@ jobs:
           rmdir "$ANDROID_HOME/cmdline-tools/latest/cmdline-tools"
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
       - name: Accept licenses and install SDK packages
@@ -54,11 +55,19 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
-      - name: Validate project and export APK
+      - name: Validate project and export unsigned APK
         run: |
           mkdir -p build
           godot --headless --path . --editor --quit
-          godot --headless --path . --verbose --export-debug "Android" build/SpikyBalloons.apk
+          godot --headless --path . --verbose --export-debug "Android" build/SpikyBalloons-unsigned.apk
+      - name: Sign APK and verify Android package
+        run: |
+          keytool -genkeypair -keystore build/debug.keystore -storepass android -keypass android -alias androiddebugkey -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          apksigner sign --ks build/debug.keystore --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out build/SpikyBalloons.apk build/SpikyBalloons-unsigned.apk
+          apksigner verify --verbose build/SpikyBalloons.apk
+          aapt dump badging build/SpikyBalloons.apk | head -n 5
+          test -s build/SpikyBalloons.apk
+          rm -f build/SpikyBalloons-unsigned.apk build/debug.keystore
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
