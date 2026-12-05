@@ -18,6 +18,7 @@ jobs:
           java-version: '17'
       - name: Install Android command-line tools
         run: |
+          ANDROID_HOME="$RUNNER_TEMP/android-sdk"
           mkdir -p "$ANDROID_HOME/cmdline-tools"
           cd /tmp
           wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O cmdline-tools.zip
