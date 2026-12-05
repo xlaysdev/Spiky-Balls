@@ -25,7 +25,6 @@ var message := ""
 var message_time := 0.0
 
 func _ready() -> void:
-    get_window().size = Vector2i(960, 540)
     load_level(0)
 
 func load_level(index: int) -> void:
