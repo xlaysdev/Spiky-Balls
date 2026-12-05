@@ -183,7 +183,7 @@ func _draw() -> void:
             draw_circle(balloons[i] + Vector2(-10, -4), 4, Color("#ff6b65"))
             draw_circle(balloons[i] + Vector2(9, 7), 3, Color("#ff6b65"))
             continue
-        var c := [Color("#ff5964"),Color("#ffca3a"),Color("#55c8ff"),Color("#a879ff"),Color("#ff8f45")][i % 5]
+        var c: Color = [Color("#ff5964"),Color("#ffca3a"),Color("#55c8ff"),Color("#a879ff"),Color("#ff8f45")][i % 5]
         draw_circle(balloons[i], 22, c)
         draw_circle(balloons[i] + Vector2(-7, -8), 6, Color(1,1,1,0.48))
         draw_line(balloons[i] + Vector2(0, 22), balloons[i] + Vector2(0, 45), Color("#8d9ba6"), 2)
